@@ -60,7 +60,7 @@ A `Schedule Trigger` runs every 15 minutes:
 
    `Headline | Article_URL | Snippet | Published_Date | Source | Monitor_ID | Search_Keywords | Start_At | End_At | Alert_Frequency_Minutes | Email_Recipient | Slack_Channel | Active | Region | Last_Run_At`
 
-2. **Import the workflow**: n8n → Workflows → ⋯ → *Import from File* → `workflows/media-monitoring-alert-system.json`.
+2. **Import the workflow**: n8n → Workflows → ⋯ → *Import from File* → `workflow/media-monitoring-alert-system.json`.
 
 3. **Create credentials in n8n and attach them to the nodes:**
    - Google Sheets OAuth2 (all Google Sheets nodes)
