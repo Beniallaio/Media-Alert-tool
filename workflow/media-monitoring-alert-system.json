@@ -1,0 +1,1447 @@
+{
+  "name": "Media Monitoring tool - Alert System",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Media Coverage Search",
+        "formDescription": "Media coverage tool for traditional articles",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Search keywords",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Publication date",
+              "fieldType": "date",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Region",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Global"
+                  },
+                  {
+                    "option": "U.S"
+                  },
+                  {
+                    "option": "U.K"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Email recipient",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "What would you like to do?",
+              "fieldType": "radio",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Search once"
+                  },
+                  {
+                    "option": "Start automated monitoring"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Start monitoring date ",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "Start time  ",
+              "placeholder": "00:00"
+            },
+            {
+              "fieldLabel": "Stop monitoring date",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "Stop time",
+              "placeholder": "00:00"
+            },
+            {
+              "fieldLabel": "Alert frequency",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "15 minutes"
+                  },
+                  {
+                    "option": "30 minutes"
+                  },
+                  {
+                    "option": "60 minutes"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Slack channel"
+            }
+          ]
+        },
+        "responseMode": "lastNode",
+        "options": {
+          "path": "media-search"
+        }
+      },
+      "id": "f411ad1a-06ea-49db-b52b-747e0f1c99e4",
+      "name": "WF02 – Media Search Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -560,
+        64
+      ],
+      "webhookId": "3702950a-88b2-4a95-aad1-7945466d530c"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "953acd52-22fb-48af-868d-9a680d01a3de",
+              "leftValue": "={{ $json[\"What would you like to do?\"] }}",
+              "rightValue": "Start automated monitoring",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "27d3b4ed-f28b-45d2-b5d6-ad4caa9630e8",
+      "name": "If",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -368,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "658041e9-370b-4d58-aba2-a6aab7b40c21",
+              "name": "Monitor_ID",
+              "value": "={{ 'MON-' + $now.toFormat('yyyyLLddHHmmss') }}",
+              "type": "string"
+            },
+            {
+              "id": "64932e72-88c5-4248-9926-9d1999eab83a",
+              "name": "Search_Keywords",
+              "value": "={{ $json[\"Search keywords\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "28aee2bd-4b56-4c91-86f9-43c11cc663e7",
+              "name": "Start_At",
+              "value": "={{ $json[\"Start monitoring date \"] + \" \" + String($json[\"Start time  \"] || \"00:00\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "51e6eda2-a0fe-4173-8c92-6946b63594a7",
+              "name": "End_At",
+              "value": "={{ $json[\"Stop monitoring date\"] + \" \" + String($json[\"Stop time\"] || \"23:59\").trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "a3202b19-7a98-45d1-aa84-4aa840fdde91",
+              "name": "Alert_Frequency_Minutes",
+              "value": "={{ parseInt($json[\"Alert frequency\"]) || 15 }}",
+              "type": "string"
+            },
+            {
+              "id": "e6e87aad-cfa9-430e-ba50-851bf5129b19",
+              "name": "Email_Recipient",
+              "value": "={{ $json[\"Email recipient\"] }}",
+              "type": "string"
+            },
+            {
+              "id": "8f301cb7-17d7-4c8d-9959-885996995043",
+              "name": "Slack_Channel",
+              "value": "={{ $json[\"Slack channel\"] || \"\" }}",
+              "type": "string"
+            },
+            {
+              "id": "65027a63-9136-40ea-9a36-ed8387f0a88e",
+              "name": "Active",
+              "value": "TRUE",
+              "type": "string"
+            },
+            {
+              "id": "438eac2c-cb78-49e1-a8bb-076ba61eb289",
+              "name": "Region",
+              "value": "={{ $json[\"Region\"] || \"Global\" }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "247f8f66-b9ef-4a94-a5c4-64a99d03e631",
+      "name": "Build Monitoring Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -144,
+        -176
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Monitoring_Config"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Monitoring_data"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Monitor_ID": "={{ $json.Monitor_ID }}",
+            "Search_Keywords": "={{ $json.Search_Keywords }}",
+            "Start_At": "={{ $json.Start_At }}",
+            "End_At": "={{ $json.End_At }}",
+            "Alert_Frequency_Minutes": "={{ $json.Alert_Frequency_Minutes }}",
+            "Email_Recipient": "={{ $json.Email_Recipient }}",
+            "Slack_Channel": "={{ $json.Slack_Channel }}",
+            "Active": "={{ $json.Active }}",
+            "Region": "={{ $json.Region }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Monitor_ID",
+              "displayName": "Monitor_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Search_Keywords",
+              "displayName": "Search_Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Start_At",
+              "displayName": "Start_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "End_At",
+              "displayName": "End_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Alert_Frequency_Minutes",
+              "displayName": "Alert_Frequency_Minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email_Recipient",
+              "displayName": "Email_Recipient",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Slack_Channel",
+              "displayName": "Slack_Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Active",
+              "displayName": "Active",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Region",
+              "displayName": "Region",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "ea532235-18d7-4b0d-97d2-74fc7d74acd8",
+      "name": "Save Monitoring Preferences",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        -176
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Build Monitoring Record').first().json.Email_Recipient }}",
+        "subject": "=Monitoring activated — {{ $('Build Monitoring Record').first().json.Search_Keywords }} -",
+        "emailType": "text",
+        "message": "=Your media-monitoring alert has been activated.  Keywords: {{ $('Build Monitoring Record').first().json.Search_Keywords }}  Start: {{ $('Build Monitoring Record').first().json.Start_At }}  End: {{ $('Build Monitoring Record').first().json.End_At }}  Alert frequency: {{ $('Build Monitoring Record').first().json.Alert_Frequency_Minutes }} minutes  You will receive only new coverage during this period.",
+        "options": {}
+      },
+      "id": "acc615b1-7725-4899-a846-c2fedbd8909d",
+      "name": "Send a message1",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        304,
+        -176
+      ],
+      "webhookId": "0552f0f5-0ad8-46a1-8e1e-72b2dd7bc600",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Monitoring activated for auto alerts",
+        "completionMessage": "Your preferences were saved. Alerts will arrive by email during the selected monitoring period.",
+        "options": {}
+      },
+      "id": "07a589a7-e40d-4e4c-9950-6db381edc541",
+      "name": "Form ending for auto alert",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        528,
+        -176
+      ],
+      "webhookId": "99956c7d-6099-47f1-bc25-99523ea7bff3"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{\n  (() => {\n    const keywords = ($json[\"Search keywords\"] || \"\").trim();\n    const region = ($json[\"Region\"] || \"\").trim();\n    const pubDate = ($json[\"Publication date\"] || \"\").trim();\n\n    const regionMap = {\n      \"United States\": { location: \"United States\", country: \"US\" },\n      \"US\": { location: \"United States\", country: \"US\" },\n      \"U.S\": { location: \"United States\", country: \"US\" },\n      \"U.K\": { location: \"United Kingdom\", country: \"GB\" },\n      \"India\": { location: \"India\", country: \"IN\" },\n      \"United Kingdom\": { location: \"United Kingdom\", country: \"GB\" },\n      \"UK\": { location: \"United Kingdom\", country: \"GB\" }\n    };\n    const geo = regionMap[region] || (region && region !== \"Global\" ? { location: region } : {});\n\n    const presetMap = {\n      \"Past hour\": \"qdr:h\",\n      \"Past 24 hours\": \"qdr:d\",\n      \"Past week\": \"qdr:w\",\n      \"Past month\": \"qdr:m\",\n      \"Past year\": \"qdr:y\"\n    };\n\n    let tbs = presetMap[pubDate] || \"\";\n    if (!tbs && /^\\d{4}-\\d{2}-\\d{2}$/.test(pubDate)) {\n      const [y, m, d] = pubDate.split(\"-\");\n      const formatted = `${Number(m)}/${Number(d)}/${y}`;\n      tbs = `cdr:1,cd_min:${formatted},cd_max:${formatted}`;\n    }\n\n    return JSON.stringify({\n      query: keywords,\n      ...geo,\n      ...(tbs ? { tbs } : {})\n    });\n  })()\n}}",
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "0ab3a5c8-0e22-4e1b-84ae-3c9ea9fee535",
+      "name": "Build Search Query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -112,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.firecrawl.dev/v2/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    query: $json.query,\n    sources: [\"news\"],\n    limit: 20, // Change 10 to any cap between 1 and 100\n    tbs: $json.tbs || undefined,\n    location: $json.location || undefined,\n    country: $json.country || undefined\n  })\n}}",
+        "options": {}
+      },
+      "id": "ff6b1b7f-2f75-4d22-a8d9-c47288ce5a78",
+      "name": "Firecrawl – Search Articles",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        112,
+        64
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const results = [];\n\nfor (const item of $input.all()) {\n  const articles =\n    item.json?.data?.news ||\n    item.json?.data?.web ||\n    (Array.isArray(item.json?.data) ? item.json.data : []);\n\n  for (const article of articles) {\n    let source = \"\";\n    if (article.url) {\n      const afterScheme = article.url.split(\"//\")[1] || \"\";\n      source = afterScheme.split(\"/\")[0].split(\"?\")[0].split(\"#\")[0].toLowerCase();\n      if (source.startsWith(\"www.\")) source = source.slice(4);\n    }\n\n    results.push({\n      json: {\n        Headline: article.title || \"\",\n        Article_URL: article.url || \"\",\n        Snippet: article.snippet || article.description || \"\",\n        Published_Date: article.date || \"\",\n        Source: source\n      }\n    });\n  }\n}\n\nreturn results;"
+      },
+      "id": "c3a46f92-5d0f-4e5c-99c5-9d4e986311c9",
+      "name": "Normalize Article Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Monitoring_Config"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1677635057,
+          "mode": "list",
+          "cachedResultName": "logs"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Headline",
+              "displayName": "Headline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Article_URL",
+              "displayName": "Article_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Snippet",
+              "displayName": "Snippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Published_Date",
+              "displayName": "Published_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Monitor_ID",
+              "displayName": "Monitor_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Search_Keywords",
+              "displayName": "Search_Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Start_At",
+              "displayName": "Start_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "End_At",
+              "displayName": "End_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Alert_Frequency_Minutes",
+              "displayName": "Alert_Frequency_Minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email_Recipient",
+              "displayName": "Email_Recipient",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Slack_Channel",
+              "displayName": "Slack_Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Active",
+              "displayName": "Active",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Region",
+              "displayName": "Region",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last_Run_At",
+              "displayName": "Last_Run_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "6684001f-57c3-4d4c-aa80-22b74fe0ac84",
+      "name": "SAVE COVERAGE TEST",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        560,
+        64
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const articles = $('Normalize Article Results').all().map(item => item.json);\nconst form = $('WF02 – Media Search Form').first().json;\n\nconst articleList = articles.slice(0, 10).map((article, index) =>\n  `${index + 1}. ${article.Headline}\\n${article.Article_URL}`\n).join('\\n\\n');\n\nreturn [{\n  json: {\n    topic: form['Search keywords'] || '',\n    target_date: form['Publication date'] || '',\n    region: form['Region'] || 'Global',\n    recipient: form['Email recipient'] || '',\n    article_count: articles.length,\n    article_list: articleList,\n  }\n}];"
+      },
+      "id": "fb819504-bf12-468b-aeda-3e374fbdb39a",
+      "name": "Summary Notification",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        784,
+        64
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipient }}",
+        "subject": "=Media coverage search: {{ $json.topic }} — {{ $json.target_date }}",
+        "emailType": "text",
+        "message": "=Media Coverage Search Complete\n\nTopic: {{ $json.topic }}\nSelected date: {{ $json.target_date }}\nRegion: {{ $json.region }}\nArticles found: {{ $json.article_count }}\n\nArticles:\n{{ $json.article_list }}",
+        "options": {}
+      },
+      "id": "785c11c0-b8a9-455f-ad2d-88a339007f60",
+      "name": "Send a message",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1008,
+        64
+      ],
+      "webhookId": "ccd4cbb5-a839-46b3-b70c-7de794d55af8",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "completion",
+        "completionTitle": "Search Complete",
+        "completionMessage": "Your search has finished and the results were saved to the logs sheet in Monitoring_Config",
+        "options": {}
+      },
+      "id": "db938de9-8042-4aee-a463-9fea888ed1f8",
+      "name": "completion form",
+      "type": "n8n-nodes-base.form",
+      "typeVersion": 2.5,
+      "position": [
+        1232,
+        64
+      ],
+      "webhookId": "e89a0b90-d53b-468d-ac0b-492afc15e320"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "733e1b0a-b2c4-4bb2-9d32-edcbb23d3add",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -176,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Monitoring_Config"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Monitoring_data"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "id": "7f7c2db5-502c-4931-8cff-86fc240afe7b",
+      "name": "Read Active Monitoring Preferences",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        48,
+        384
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const zone = 'Asia/Kolkata';\nconst now = DateTime.now().setZone(zone);\n\nfunction readDateTime(value) {\n  return DateTime.fromFormat(\n    String(value ?? '').trim(),\n    'yyyy-LL-dd HH:mm',\n    { zone }\n  );\n}\n\nreturn $input.all().filter((item) => {\n  const monitor = item.json;\n  const start = readDateTime(monitor.Start_At);\n  const end = readDateTime(monitor.End_At);\n\n  if (\n    String(monitor.Active).toUpperCase() !== 'TRUE' ||\n    !start.isValid ||\n    !end.isValid ||\n    now.toMillis() < start.toMillis() ||\n    now.toMillis() > end.toMillis()\n  ) {\n    return false;\n  }\n\n  const interval = Number(monitor.Alert_Frequency_Minutes || 15);\n  const elapsedMinutes = now.diff(start, 'minutes').minutes;\n  const scheduleSlot = Math.floor(elapsedMinutes / 15);\n\n  return elapsedMinutes < 15 ||\n    scheduleSlot % Math.round(interval / 15) === 0;\n});"
+      },
+      "id": "9562d5af-22ac-440f-b89d-1ea0d2a2096b",
+      "name": "Is Monitoring Due? 4.",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e15de76f-c2ee-4a9d-b124-5581630b6874",
+              "name": "=Topic",
+              "value": "={{ $json.Search_Keywords }}",
+              "type": "string"
+            },
+            {
+              "id": "5fe42205-eaf1-417c-969a-c39b474966d0",
+              "name": "Target_Date",
+              "value": "={{ $now.toFormat('yyyy-LL-dd') }}",
+              "type": "string"
+            },
+            {
+              "id": "94b2f969-3602-4ae4-8f79-58c6ba305774",
+              "name": "search_query",
+              "value": "={{ [$json.Search_Keywords, $now.toFormat('d LLLL yyyy')].join(' ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "670fbac1-edd9-4586-8ba2-0a6acf8f538c",
+      "name": "Build Scheduled Search Query",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        496,
+        384
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.firecrawl.dev/v2/search",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "firecrawlApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $json.Search_Keywords, sources: [\"news\"], limit: 20, tbs: \"qdr:d\", country: ({ \"U.S\": \"US\", \"U.K\": \"GB\" })[$json.Region] || undefined, location: ({ \"U.S\": \"United States\", \"U.K\": \"United Kingdom\" })[$json.Region] || undefined }) }}",
+        "options": {}
+      },
+      "id": "a5c4e8ca-6078-4f76-a5d5-f332cbe8c958",
+      "name": "Firecrawl – Scheduled Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        688,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const monitors = $('Build Scheduled Search Query').all();\nconst runAt = new Date().toISOString();\nconst results = [];\n\n$input.all().forEach((item, i) => {\n  const m = monitors[i] ? monitors[i].json : {};\n  const articles =\n    item.json?.data?.news ||\n    item.json?.data?.web ||\n    (Array.isArray(item.json?.data) ? item.json.data : []);\n\n  for (const article of articles) {\n    let source = '';\n    if (article.url) {\n      const afterScheme = article.url.split('//')[1] || '';\n      source = afterScheme.split('/')[0].split('?')[0].split('#')[0].toLowerCase();\n      if (source.startsWith('www.')) source = source.slice(4);\n    }\n    results.push({\n      json: {\n        Headline: article.title || '',\n        Article_URL: article.url || '',\n        Snippet: article.snippet || article.description || '',\n        Published_Date: article.date || '',\n        Source: source,\n        Monitor_ID: m.Monitor_ID || '',\n        Search_Keywords: m.Search_Keywords || '',\n        Region: m.Region || 'Global',\n        Email_Recipient: m.Email_Recipient || '',\n        Last_Run_At: runAt\n      }\n    });\n  }\n});\n\nreturn results;"
+      },
+      "id": "3f2b9413-8d90-42e9-b6cc-aa86507eef60",
+      "name": "Normalize Scheduled Results",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Monitoring_Config"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1677635057,
+          "mode": "list",
+          "cachedResultName": "logs"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {}
+      },
+      "id": "92521e9d-a601-4f60-9c38-18252d064117",
+      "name": "Read Logged Articles",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        576
+      ],
+      "executeOnce": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const logged = new Set(\n  $('Read Logged Articles').all()\n    .map((item) => item.json)\n    .filter((row) => row && row.Article_URL)\n    .map((row) => String(row.Monitor_ID || '') + '|' + row.Article_URL)\n);\nconst seen = new Set();\n\nreturn $('Normalize Scheduled Results').all().filter((item) => {\n  const key = String(item.json.Monitor_ID || '') + '|' + item.json.Article_URL;\n  if (!item.json.Article_URL || logged.has(key) || seen.has(key)) return false;\n  seen.add(key);\n  return true;\n});"
+      },
+      "id": "d7c213f4-410f-4ef1-851d-a29d06509753",
+      "name": "Keep Only New Articles",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1008,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Monitoring_Config"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1677635057,
+          "mode": "list",
+          "cachedResultName": "logs"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Headline",
+              "displayName": "Headline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Article_URL",
+              "displayName": "Article_URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Snippet",
+              "displayName": "Snippet",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Published_Date",
+              "displayName": "Published_Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Source",
+              "displayName": "Source",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Monitor_ID",
+              "displayName": "Monitor_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Search_Keywords",
+              "displayName": "Search_Keywords",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Start_At",
+              "displayName": "Start_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "End_At",
+              "displayName": "End_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Alert_Frequency_Minutes",
+              "displayName": "Alert_Frequency_Minutes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email_Recipient",
+              "displayName": "Email_Recipient",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Slack_Channel",
+              "displayName": "Slack_Channel",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Active",
+              "displayName": "Active",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Region",
+              "displayName": "Region",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Last_Run_At",
+              "displayName": "Last_Run_At",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "a7e8e77a-f07f-4af3-8294-7bfc5cbf422d",
+      "name": "Save New Coverage",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1232,
+        576
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const byMonitor = {};\nfor (const item of $('Keep Only New Articles').all()) {\n  const a = item.json;\n  if (!a.Email_Recipient) continue;\n  const key = a.Monitor_ID || a.Search_Keywords;\n  if (!byMonitor[key]) byMonitor[key] = { info: a, articles: [] };\n  byMonitor[key].articles.push(a);\n}\n\nreturn Object.values(byMonitor).map(({ info, articles }) => {\n  const list = articles.map((a, i) =>\n    (i + 1) + '. ' + a.Headline + ' (' + a.Source + ', ' + a.Published_Date + ')\\n' + a.Article_URL\n  ).join('\\n\\n');\n  return {\n    json: {\n      recipient: info.Email_Recipient,\n      subject: 'Media alert: ' + articles.length + ' new article(s) for ' + info.Search_Keywords,\n      message: 'New coverage found for monitor ' + info.Monitor_ID + '\\n' +\n        'Keywords: ' + info.Search_Keywords + '\\n' +\n        'Region: ' + info.Region + '\\n' +\n        'New articles: ' + articles.length + '\\n\\n' + list\n    }\n  };\n});"
+      },
+      "id": "74804c91-3f5f-4282-bfaa-4b2c3a5103db",
+      "name": "Build Alert Emails",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.recipient }}",
+        "subject": "={{ $json.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.message }}",
+        "options": {}
+      },
+      "id": "4d743808-d19b-4722-a412-028ae5811cfa",
+      "name": "Send Coverage Alert",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        576
+      ],
+      "webhookId": "c71b073e-38d4-4316-977a-da5bff5537ac",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const zone = 'Asia/Kolkata';\nconst now = DateTime.now().setZone(zone);\n\nreturn $input.all()\n  .filter((item) => {\n    const m = item.json;\n    if (!m.Monitor_ID || String(m.Active).toUpperCase() !== 'TRUE') return false;\n    const end = DateTime.fromFormat(String(m.End_At ?? '').trim(), 'yyyy-LL-dd HH:mm', { zone });\n    return end.isValid && now.toMillis() > end.toMillis();\n  })\n  .map((item) => ({ json: { Monitor_ID: item.json.Monitor_ID, Active: 'FALSE' } }));"
+      },
+      "id": "389114a7-cc53-4f72-a2bf-29ba656d913f",
+      "name": "Find Ended Monitors",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -112,
+        576
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Monitoring_Config"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Monitoring_data"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Monitor_ID": "={{ $json.Monitor_ID }}",
+            "Active": "={{ $json.Active }}"
+          },
+          "matchingColumns": [
+            "Monitor_ID"
+          ],
+          "schema": [
+            {
+              "id": "Monitor_ID",
+              "displayName": "Monitor_ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Active",
+              "displayName": "Active",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "75114d31-dcac-4dae-87a9-5ff5e3f690f8",
+      "name": "Deactivate Ended Monitors",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        112,
+        576
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_WITH_YOUR_CREDENTIAL_ID",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WF02 – Media Search Form": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Build Monitoring Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Build Search Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Monitoring Record": {
+      "main": [
+        [
+          {
+            "node": "Save Monitoring Preferences",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Monitoring Preferences": {
+      "main": [
+        [
+          {
+            "node": "Send a message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message1": {
+      "main": [
+        [
+          {
+            "node": "Form ending for auto alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Search Query": {
+      "main": [
+        [
+          {
+            "node": "Firecrawl – Search Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl – Search Articles": {
+      "main": [
+        [
+          {
+            "node": "Normalize Article Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Article Results": {
+      "main": [
+        [
+          {
+            "node": "SAVE COVERAGE TEST",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SAVE COVERAGE TEST": {
+      "main": [
+        [
+          {
+            "node": "Summary Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Summary Notification": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "completion form",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Active Monitoring Preferences",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Active Monitoring Preferences": {
+      "main": [
+        [
+          {
+            "node": "Is Monitoring Due? 4.",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Find Ended Monitors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Monitoring Due? 4.": {
+      "main": [
+        [
+          {
+            "node": "Build Scheduled Search Query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Scheduled Search Query": {
+      "main": [
+        [
+          {
+            "node": "Firecrawl – Scheduled Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Firecrawl – Scheduled Search": {
+      "main": [
+        [
+          {
+            "node": "Normalize Scheduled Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Scheduled Results": {
+      "main": [
+        [
+          {
+            "node": "Read Logged Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Logged Articles": {
+      "main": [
+        [
+          {
+            "node": "Keep Only New Articles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Only New Articles": {
+      "main": [
+        [
+          {
+            "node": "Save New Coverage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save New Coverage": {
+      "main": [
+        [
+          {
+            "node": "Build Alert Emails",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Alert Emails": {
+      "main": [
+        [
+          {
+            "node": "Send Coverage Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Ended Monitors": {
+      "main": [
+        [
+          {
+            "node": "Deactivate Ended Monitors",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "tags": []
+}
